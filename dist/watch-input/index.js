@@ -30,7 +30,6 @@
 				}
 			});
 		}
-		createConnection() {}
 	};
 	var url3 = "http://106.12.9.249:1234/yh-get-input";
 	console.log("YHUtils", YHUtils);

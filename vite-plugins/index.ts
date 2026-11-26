@@ -21,7 +21,23 @@ export function preserveUserscriptHeader(entry: string): Plugin {
 
 export function preserveHotReload(entry: string): Plugin {
   const hotReloadCode = `
-    import { HotReload } from '../../utils/HotReload.js';
+    class HotReload {
+      ws_url
+      ws
+      constructor({ ws_url }) {
+        this.ws_url = ws_url
+        this.ws = new WebSocket(this.ws_url)
+        this.ws.addEventListener('message',(e) => {
+
+          try {
+            const { type } = JSON.parse(e.data)
+            if (type == 'reload') location.reload()
+          } catch (error) {
+            console.error(error)
+          }
+        })
+      }
+    }
     const hr = new HotReload({ ws_url: 'wss://localhost:1234' })
   `
   return {
@@ -37,7 +53,7 @@ export function preserveHotReload(entry: string): Plugin {
       }
     },
     closeBundle() {
-      const cmd = `curl 'https://localhost:1234/reload' -d '' -k`
+      const cmd = `curl https://localhost:1234/reload -d '' -s`
       exec(cmd, (err, stdout, stderr) => {
         if (err) console.error(`preserveHotReload 错误：` + err)
 

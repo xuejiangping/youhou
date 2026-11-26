@@ -84,4 +84,34 @@ export function splitTwoSetsBy(groupA,groupB) {
   };
 }
 
+
+export function waitForElement(findFN = () => null,timeout = 10000) {
+  return new Promise((resolve,reject) => {
+    const element = findFN()
+
+    if (element) return resolve(element);
+
+    const observer = new MutationObserver(() => {
+      const element = findFN()
+
+      if (element) {
+        clearTimeout(timer);
+        observer.disconnect();
+        resolve(element);
+      }
+    });
+
+    observer.observe(document.documentElement,{
+      childList: true,
+      subtree: true
+    });
+
+    const timer = setTimeout(() => {
+      observer.disconnect();
+      reject(new Error(`Element not found: ${findFN}`));
+    },timeout);
+  });
+}
+
+
 console.log('YHUtils loaded')
